@@ -40,21 +40,21 @@ const DEFAULT_COLUMNS: KanbanColumn[] = [
   {
     status: "todo",
     label: "A Fazer",
-    color: "#f1f5f9",
+    color: "#f2f2f2",
     order_index: 1,
     is_default: true,
   },
   {
     status: "in_progress",
     label: "Em Andamento",
-    color: "#dbeafe",
+    color: "#e6e6e6",
     order_index: 2,
     is_default: true,
   },
   {
     status: "done",
     label: "Concluído",
-    color: "#dcfce7",
+    color: "#ececec",
     order_index: 3,
     is_default: true,
   },
@@ -255,7 +255,7 @@ export default function ActivitiesPage() {
   });
 
   return (
-    <div className="p-8 min-h-full bg-gray-50">
+    <div className="p-8 min-h-full bg-neutral-50">
       <div className="max-w-full mx-auto">
         <div className="mb-6">
           <h1 className="text-3xl font-bold text-foreground mb-2">
@@ -334,7 +334,7 @@ export default function ActivitiesPage() {
               return (
                 <div key={column.status} className="flex flex-col">
                   <div
-                    className="rounded-t-lg p-4 border border-gray-200 flex items-center justify-between transition-colors"
+                    className="rounded-t-lg p-4 border border-neutral-200 flex items-center justify-between transition-colors"
                     style={{ backgroundColor: column.color }}
                   >
                     <div>
@@ -348,9 +348,9 @@ export default function ActivitiesPage() {
                   </div>
 
                   <div
-                    className={`bg-white border border-t-0 border-gray-200 rounded-b-lg p-4 flex-1 min-h-96 space-y-3 overflow-y-auto transition-all duration-200 ${
+                    className={`bg-white border border-t-0 border-neutral-200 rounded-b-lg p-4 flex-1 min-h-96 space-y-3 overflow-y-auto transition-all duration-200 ${
                       isDragOver
-                        ? "bg-gray-50/60"
+                        ? "bg-neutral-50/60"
                         : ""
                     }`}
                     onDragOver={e => handleDragOver(e, column.status)}
@@ -367,7 +367,7 @@ export default function ActivitiesPage() {
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1 }}
                           exit={{ opacity: 0 }}
-                          className="flex items-center justify-center h-32 border-2 border-dashed border-gray-200 rounded-lg text-muted-foreground text-sm"
+                          className="flex items-center justify-center h-32 border-2 border-dashed border-neutral-200 rounded-lg text-muted-foreground text-sm"
                         >
                           Nenhuma atividade
                         </motion.div>
@@ -436,7 +436,7 @@ function ActivityCard({
       draggable={canEdit}
       onDragStart={canEdit ? onDragStart : undefined}
       onDragEnd={canEdit ? onDragEnd : undefined}
-      className={`cursor-grab active:cursor-grabbing transition-all duration-150 bg-white border border-gray-200 hover:border-gray-300 hover:shadow-md select-none ${
+      className={`cursor-grab active:cursor-grabbing transition-all duration-150 bg-white border border-neutral-200 hover:border-neutral-300 hover:shadow-md select-none ${
         isDragging ? "opacity-40" : ""
       }`}
       onMouseEnter={() => setShowActions(true)}
@@ -458,9 +458,9 @@ function ActivityCard({
                   e.stopPropagation();
                   onEdit();
                 }}
-                className="p-1 hover:bg-blue-50 rounded transition"
+                className="p-1 hover:bg-secondary rounded transition"
               >
-                <Edit2 className="w-4 h-4 text-blue-600" />
+                <Edit2 className="w-4 h-4 text-muted-foreground" />
               </button>
               )}
               {canDelete && (
@@ -471,9 +471,9 @@ function ActivityCard({
                 trigger={
                   <button
                     onClick={e => e.stopPropagation()}
-                    className="p-1 hover:bg-red-50 rounded transition"
+                    className="p-1 hover:bg-destructive/10 rounded transition"
                   >
-                    <Trash2 className="w-4 h-4 text-red-600" />
+                    <Trash2 className="w-4 h-4 text-destructive" />
                   </button>
                 }
               />
@@ -492,12 +492,12 @@ function ActivityCard({
           <span
             className={`text-xs px-2 py-1 rounded font-medium ${
               activity.priority === "low"
-                ? "bg-green-100 text-green-900"
+                ? "border border-border text-muted-foreground"
                 : activity.priority === "medium"
-                  ? "bg-yellow-100 text-yellow-900"
+                  ? "bg-secondary text-secondary-foreground"
                   : activity.priority === "high"
-                    ? "bg-orange-100 text-orange-900"
-                    : "bg-red-100 text-red-900"
+                    ? "bg-foreground text-background"
+                    : "bg-destructive text-white"
             }`}
           >
             {activity.priority === "low"
@@ -509,7 +509,7 @@ function ActivityCard({
                   : "Crítica"}
           </span>
           {activity.responsible?.full_name && (
-            <span className="text-xs px-2 py-1 bg-blue-100 text-blue-900 rounded font-medium">
+            <span className="text-xs px-2 py-1 bg-secondary text-secondary-foreground rounded font-medium">
               {activity.responsible.full_name}
             </span>
           )}

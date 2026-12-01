@@ -171,8 +171,8 @@ export default function OnboardingOrganization() {
         </div>
 
         {success && (
-          <Alert className="mb-6 bg-green-50 border-green-200">
-            <AlertDescription className="text-green-800">{success}</AlertDescription>
+          <Alert className="mb-6 bg-emerald-50 border-emerald-200">
+            <AlertDescription className="text-emerald-800">{success}</AlertDescription>
           </Alert>
         )}
 

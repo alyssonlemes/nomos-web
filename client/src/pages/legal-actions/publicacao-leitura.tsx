@@ -32,7 +32,7 @@ export function textoPrazoPublicacao(item: PublicacaoIntegracao): string | null 
 
 export function SeloSituacaoPublicacao({ tratada }: { tratada: boolean }) {
   return (
-    <span className="inline-flex items-center whitespace-nowrap rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-800 dark:bg-gray-800 dark:text-gray-400">
+    <span className="inline-flex items-center whitespace-nowrap rounded-full bg-neutral-100 px-2.5 py-0.5 text-xs font-medium text-neutral-800 dark:bg-neutral-800 dark:text-neutral-400">
       {tratada ? 'Tratada' : 'A tratar'}
     </span>
   );

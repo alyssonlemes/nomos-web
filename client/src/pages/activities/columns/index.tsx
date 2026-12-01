@@ -151,13 +151,13 @@ export default function ColumnsManagerPage() {
   };
 
   return (
-    <div className="p-8 min-h-full bg-gray-50">
+    <div className="p-8 min-h-full bg-neutral-50">
       <div className="max-w-3xl mx-auto">
         <div className="mb-8 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <button
               onClick={() => setLocation("/activities")}
-              className="p-2 hover:bg-gray-200 rounded-lg transition"
+              className="p-2 hover:bg-neutral-200 rounded-lg transition"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
@@ -202,13 +202,13 @@ export default function ColumnsManagerPage() {
                   <CardContent className="p-4">
                     <div className="flex items-center gap-4">
                       {!column.is_default && (
-                        <div className="flex-shrink-0 text-gray-400">
+                        <div className="flex-shrink-0 text-neutral-400">
                           <GripVertical className="w-5 h-5" />
                         </div>
                       )}
 
                       <div
-                        className="w-6 h-6 rounded border-2 border-gray-300 flex-shrink-0"
+                        className="w-6 h-6 rounded border-2 border-neutral-300 flex-shrink-0"
                         style={{ backgroundColor: column.color }}
                       />
 
@@ -225,9 +225,9 @@ export default function ColumnsManagerPage() {
                       <div className="flex gap-2">
                         <button
                           onClick={() => handleEditColumn(column)}
-                          className="p-2 hover:bg-blue-50 rounded transition"
+                          className="p-2 hover:bg-secondary rounded transition"
                         >
-                          <Edit2 className="w-4 h-4 text-blue-600" />
+                          <Edit2 className="w-4 h-4 text-muted-foreground" />
                         </button>
                         {!column.is_default && (
                           <ConfirmDialog
@@ -237,8 +237,8 @@ export default function ColumnsManagerPage() {
                               handleDeleteColumn(column.id, column.is_default)
                             }
                             trigger={
-                              <button className="p-2 hover:bg-red-50 rounded transition">
-                                <Trash2 className="w-4 h-4 text-red-600" />
+                              <button className="p-2 hover:bg-destructive/10 rounded transition">
+                                <Trash2 className="w-4 h-4 text-destructive" />
                               </button>
                             }
                           />

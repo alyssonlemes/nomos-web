@@ -140,7 +140,7 @@ export default function ProcessosPage() {
       sortValue: (row) => formatLegalStatus(row.legal_status),
       exportValue: (row) => formatLegalStatus(row.legal_status),
       cell: (row) => (
-        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-400">
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-neutral-100 text-neutral-800 dark:bg-neutral-800 dark:text-neutral-400">
           {formatLegalStatus(row.legal_status)}
         </span>
       ),

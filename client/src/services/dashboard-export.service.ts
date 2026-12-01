@@ -11,18 +11,18 @@ import { formatLegalStatus, formatClientStatus, formatActionType } from '@/utils
 
 /** Cores corporativas Nomos */
 const COLORS = {
-  headerBg: 'FF0F172A', // Slate 900
-  sectionBg: 'FF1E293B', // Slate 800
-  tableHeaderBg: 'FF334155', // Slate 700
-  tableHeaderAltBg: 'FF475569', // Slate 600
-  subtleBg: 'FFF8FAFC', // Slate 50
-  totalRowBg: 'FFF1F5F9', // Slate 100
-  border: 'FFE2E8F0', // Slate 200
-  borderDark: 'FFCBD5E1', // Slate 300
-  primaryAccent: 'FF0284C7', // Sky 600
-  textDark: 'FF0F172A',
+  headerBg: 'FF171717',
+  sectionBg: 'FF262626',
+  tableHeaderBg: 'FF404040',
+  tableHeaderAltBg: 'FF525252',
+  subtleBg: 'FFF7F7F7',
+  totalRowBg: 'FFF2F2F2',
+  border: 'FFE6E6E6',
+  borderDark: 'FFD4D4D4',
+  primaryAccent: 'FF171717',
+  textDark: 'FF171717',
   textLight: 'FFFFFFFF',
-  textMuted: 'FF64748B',
+  textMuted: 'FF737373',
 };
 
 const BORDER_THIN: Partial<ExcelJS.Borders> = {
@@ -102,7 +102,7 @@ export class DashboardExportService {
     sheet.mergeCells(`B${r}:K${r}`);
     const subCell = sheet.getCell(`B${r}`);
     subCell.value = 'Relatório Geral da Dashboard com Gráficos e Indicadores Estratégicos';
-    subCell.font = { name: 'Segoe UI', size: 10, italic: true, color: { argb: 'FFE2E8F0' } };
+    subCell.font = { name: 'Segoe UI', size: 10, italic: true, color: { argb: 'FFE6E6E6' } };
     subCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.sectionBg } };
     subCell.alignment = { horizontal: 'center', vertical: 'middle' };
     sheet.getRow(r).height = 22;
@@ -481,7 +481,7 @@ export class DashboardExportService {
           'Gráfico de Processos por Tipo de Ação',
           typeChartData,
           typesSum,
-          '#6366F1'
+          '#404040'
         );
         const typeImageId = workbook.addImage({
           base64: typeChartBase64,
@@ -516,7 +516,7 @@ export class DashboardExportService {
     title: string,
     data: { label: string; count: number; pct: number }[],
     total: number,
-    barColor = '#0284C7'
+    barColor = '#171717'
   ): string {
     const width = 1080;
     const height = 540;
@@ -531,22 +531,22 @@ export class DashboardExportService {
     ctx.fillRect(0, 0, width, height);
 
     // Borda do Card
-    ctx.strokeStyle = '#E2E8F0';
+    ctx.strokeStyle = '#E6E6E6';
     ctx.lineWidth = 3;
     ctx.strokeRect(6, 6, width - 12, height - 12);
 
     // Título
-    ctx.fillStyle = '#0F172A';
+    ctx.fillStyle = '#171717';
     ctx.font = 'bold 30px "Segoe UI", -apple-system, sans-serif';
     ctx.fillText(title, 40, 56);
 
     // Subtítulo
-    ctx.fillStyle = '#64748B';
+    ctx.fillStyle = '#737373';
     ctx.font = '20px "Segoe UI", -apple-system, sans-serif';
     ctx.fillText(`Total consolidado: ${total} registros`, 40, 92);
 
     // Linha divisória
-    ctx.strokeStyle = '#F1F5F9';
+    ctx.strokeStyle = '#F2F2F2';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(40, 112);
@@ -554,7 +554,7 @@ export class DashboardExportService {
     ctx.stroke();
 
     if (data.length === 0) {
-      ctx.fillStyle = '#94A3B8';
+      ctx.fillStyle = '#A3A3A3';
       ctx.font = 'italic 24px "Segoe UI", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('Nenhum dado disponível', width / 2, height / 2);
@@ -576,13 +576,13 @@ export class DashboardExportService {
       const barY = centerY - barHeight / 2;
 
       // Label
-      ctx.fillStyle = '#1E293B';
+      ctx.fillStyle = '#262626';
       ctx.font = '500 21px "Segoe UI", sans-serif';
       ctx.textAlign = 'right';
       ctx.fillText(item.label, barStartX - 20, centerY + 7);
 
       // Track de fundo da barra
-      ctx.fillStyle = '#F1F5F9';
+      ctx.fillStyle = '#F2F2F2';
       this.drawRoundedRect(ctx, barStartX, barY, barMaxWidth, barHeight, 6);
       ctx.fill();
 
@@ -593,7 +593,7 @@ export class DashboardExportService {
       ctx.fill();
 
       // Valor e Percentual
-      ctx.fillStyle = '#0F172A';
+      ctx.fillStyle = '#171717';
       ctx.font = 'bold 21px "Segoe UI", sans-serif';
       ctx.textAlign = 'left';
       const pctText = (item.pct * 100).toFixed(0);
@@ -620,38 +620,30 @@ export class DashboardExportService {
     if (!ctx) return '';
 
     // Paleta refinada para as fatias
-    const PIE_PALETTE = [
-      '#0284C7', // Azul Primário
-      '#0EA5E9', // Azul Claro
-      '#38BDF8', // Ciano
-      '#6366F1', // Índigo
-      '#8B5CF6', // Roxo
-      '#EC4899', // Rosa
-      '#F59E0B', // Âmbar
-      '#10B981', // Esmeralda
-    ];
+    // Escala neutra da marca Nomos, do mais escuro ao mais claro.
+    const PIE_PALETTE = ['#171717', '#404040', '#5C5C5C', '#737373', '#8F8F8F', '#A3A3A3', '#BFBFBF', '#D4D4D4'];
 
     // Fundo Branco
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, width, height);
 
     // Borda
-    ctx.strokeStyle = '#E2E8F0';
+    ctx.strokeStyle = '#E6E6E6';
     ctx.lineWidth = 3;
     ctx.strokeRect(6, 6, width - 12, height - 12);
 
     // Título
-    ctx.fillStyle = '#0F172A';
+    ctx.fillStyle = '#171717';
     ctx.font = 'bold 30px "Segoe UI", -apple-system, sans-serif';
     ctx.fillText(title, 40, 56);
 
     // Subtítulo
-    ctx.fillStyle = '#64748B';
+    ctx.fillStyle = '#737373';
     ctx.font = '20px "Segoe UI", -apple-system, sans-serif';
     ctx.fillText(`Distribuição proporcional consolidada (${total} clientes)`, 40, 92);
 
     // Linha divisória
-    ctx.strokeStyle = '#F1F5F9';
+    ctx.strokeStyle = '#F2F2F2';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(40, 112);
@@ -659,7 +651,7 @@ export class DashboardExportService {
     ctx.stroke();
 
     if (data.length === 0 || total === 0) {
-      ctx.fillStyle = '#94A3B8';
+      ctx.fillStyle = '#A3A3A3';
       ctx.font = 'italic 24px "Segoe UI", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('Nenhum dado disponível', width / 2, height / 2);
@@ -696,12 +688,12 @@ export class DashboardExportService {
     });
 
     // Texto no Centro da Rosca
-    ctx.fillStyle = '#0F172A';
+    ctx.fillStyle = '#171717';
     ctx.font = 'bold 42px "Segoe UI", sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(`${total}`, centerX, centerY + 8);
 
-    ctx.fillStyle = '#64748B';
+    ctx.fillStyle = '#737373';
     ctx.font = 'bold 16px "Segoe UI", sans-serif';
     ctx.fillText('TOTAL', centerX, centerY + 34);
 
@@ -722,20 +714,20 @@ export class DashboardExportService {
       ctx.fill();
 
       // Nome do status
-      ctx.fillStyle = '#1E293B';
+      ctx.fillStyle = '#262626';
       ctx.font = '500 22px "Segoe UI", sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText(item.label, legendStartX + 36, itemY + 19);
 
       // Quantidade e Percentual
-      ctx.fillStyle = '#0F172A';
+      ctx.fillStyle = '#171717';
       ctx.font = 'bold 22px "Segoe UI", sans-serif';
       ctx.textAlign = 'right';
       const pctText = (item.pct * 100).toFixed(1);
       ctx.fillText(`${item.count}  (${pctText}%)`, width - 60, itemY + 19);
 
       // Linha guia sutil na legenda
-      ctx.strokeStyle = '#F8FAFC';
+      ctx.strokeStyle = '#F7F7F7';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(legendStartX, itemY + 36);

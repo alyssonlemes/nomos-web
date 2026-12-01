@@ -191,9 +191,9 @@ export default function Dashboard() {
               onClick={handleExportToExcel}
             >
               {isExporting ? (
-                <Loader2 className="h-4 w-4 animate-spin text-emerald-600 dark:text-emerald-400" />
+                <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
-                <FileSpreadsheet className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                <FileSpreadsheet className="h-4 w-4" />
               )}
               <span className="font-medium">
                 {isExporting ? 'Exportando planilha...' : 'Exportar para Excel'}

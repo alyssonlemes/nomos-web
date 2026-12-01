@@ -548,8 +548,8 @@ export default function ProcessoNovoPage() {
 
               {/* Processo já cadastrado */}
               {datajudResult?.processo_existente_id && (
-                <Alert className="border-blue-500/50 bg-blue-500/10 text-blue-700">
-                  <Info className="h-4 w-4 text-blue-600" />
+                <Alert className="border-border bg-secondary text-foreground">
+                  <Info className="h-4 w-4 text-foreground" />
                   <AlertDescription>
                     Este processo já está cadastrado na sua organização.{' '}
                     <button
@@ -572,7 +572,7 @@ export default function ProcessoNovoPage() {
                   <div className="flex flex-wrap gap-2">
                     {datajudResult.partes_encontradas.map((parte, idx) => (
                       <Badge key={idx} variant="outline" className="text-xs">
-                        <Check className="w-3 h-3 mr-1 text-green-600" />
+                        <Check className="w-3 h-3 mr-1 text-foreground" />
                         {parte.nome}
                         <span className="ml-1 text-muted-foreground">({parte.polo})</span>
                       </Badge>
@@ -963,7 +963,7 @@ export default function ProcessoNovoPage() {
                 key={idx}
                 className={cn(
                   'border rounded-lg p-4 space-y-2 transition-colors',
-                  entry.created ? 'border-green-500/40 bg-green-500/5' : 'border-border bg-card'
+                  entry.created ? 'border-emerald-200 bg-emerald-50/60' : 'border-border bg-card'
                 )}
               >
                 <div className="flex items-start justify-between gap-3">
@@ -986,7 +986,7 @@ export default function ProcessoNovoPage() {
                   </div>
                   <div className="shrink-0">
                     {entry.created ? (
-                      <Badge className="bg-green-600 text-white">
+                      <Badge className="bg-emerald-50 text-emerald-800 border border-emerald-200">
                         <Check className="w-3 h-3 mr-1" />
                         Cadastrado
                       </Badge>
