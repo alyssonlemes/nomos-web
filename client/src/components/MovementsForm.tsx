@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Plus, Trash2, Edit2, HistoryIcon, Check, X } from 'lucide-react';
+import { Plus, Trash2, Edit2, Check, X } from 'lucide-react';
 import { ProcessoMovimentoCreate } from '@/services/legal-action.service';
 
 interface MovementsFormProps {

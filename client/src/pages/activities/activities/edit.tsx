@@ -11,9 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
-  AlertCircle,
   Loader2,
   ArrowLeft,
   Plus,
@@ -36,7 +34,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 
-import { ActivityService, Activity } from "@/services/activity.service";
+import { ActivityService } from "@/services/activity.service";
 import { UserService } from "@/services/user.service";
 
 interface FormData {

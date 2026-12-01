@@ -109,7 +109,6 @@ export function getCurrentRole(): UserRole | null {
 function permissaoLegada(role: UserRole | null, modulo: ModuloSistema, acao: AcaoPermissao): boolean {
   const admin = role === 'ADMIN' || role === 'OWNER';
   const membro = role === 'MEMBER';
-  const visualizador = role === 'VIEWER';
   const assistente = role === 'ASSISTANT';
   if (!role) return false;
 

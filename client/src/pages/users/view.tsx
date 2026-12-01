@@ -3,7 +3,6 @@ import { useLocation, useParams } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowLeft, Loader2, Mail, Calendar, CheckCircle2, XCircle, User, Edit2, Check, X } from 'lucide-react';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 import { UserService, UserResponse } from '@/services/user.service';
 import { AccessProfileService, AccessProfile } from '@/services/access-profile.service';
 import { Badge } from '@/components/ui/badge';

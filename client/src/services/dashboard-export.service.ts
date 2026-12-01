@@ -567,8 +567,6 @@ export class DashboardExportService {
     const rowHeight = availableHeight / maxItems;
     const maxVal = Math.max(...data.map((d) => d.count), 1);
 
-    const labelStartX = 40;
-    const labelWidth = 240;
     const barStartX = 300;
     const barMaxWidth = 560;
     const barHeight = Math.min(rowHeight * 0.55, 32);
