@@ -11,6 +11,8 @@ import { formatLegalStatus, formatActionType } from '@/utils/formats';
 import { seesOwnDataOnly, temPermissao } from '@/lib/rbac';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { toast } from 'sonner';
+import { OrganizationService } from '@/services/organization.service';
+import { CotaAcompanhamento } from '@/components/CotaAcompanhamento';
 
 export default function ProcessosPage() {
   const [, setLocation] = useLocation();
@@ -28,6 +30,18 @@ export default function ProcessosPage() {
   const [sortBy, setSortBy] = useState('created_at');
   const [sortDir, setSortDir] = useState<SortDirection>('desc');
   const debouncedSearch = useDebouncedValue(search, 300);
+  const [cota, setCota] = useState<{ emUso: number; limite: number } | null>(null);
+
+  useEffect(() => {
+    OrganizationService.getUserOrganization()
+      .then((org) =>
+        setCota({
+          emUso: org.acompanhamentos_em_uso ?? 0,
+          limite: org.limite_acompanhamentos ?? org.limite_processos ?? 50,
+        }),
+      )
+      .catch(() => setCota(null));
+  }, []);
 
   const totalPages = Math.ceil(total / LISTING_PAGE_SIZE);
 
@@ -229,10 +243,15 @@ export default function ProcessosPage() {
         </span>
       }
       notice={
-        shouldShowOwnDataNotice ? (
-          <Alert>
-            <AlertDescription>Você vê apenas seus dados.</AlertDescription>
-          </Alert>
+        shouldShowOwnDataNotice || cota ? (
+          <div className="space-y-3">
+            {shouldShowOwnDataNotice && (
+              <Alert>
+                <AlertDescription>Você vê apenas seus dados.</AlertDescription>
+              </Alert>
+            )}
+            {cota && <CotaAcompanhamento emUso={cota.emUso} limite={cota.limite} compacto />}
+          </div>
         ) : null
       }
       searchPlaceholder="Buscar por número ou assunto..."

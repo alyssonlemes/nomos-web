@@ -6,6 +6,7 @@ import { OrganizationService, Organization } from '@/services/organization.servi
 import { useRequireOrganization } from '@/hooks/useRequireOrganization';
 import { ehAdministrador } from '@/lib/rbac';
 import { MatrizPermissoes } from '@/components/permissoes/matriz-permissoes';
+import { CotaAcompanhamento } from '@/components/CotaAcompanhamento';
 
 /**
  * Página de Configurações - Nomos
@@ -117,8 +118,23 @@ export default function Configuracoes() {
                       {organization.usuarios_em_uso ?? 0} de {organization.limite_usuarios ?? 3} usuários
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      {organization.processos_em_uso ?? 0} de {organization.limite_processos ?? 50} processos
+                      {organization.processos_em_uso ?? 0} de {organization.limite_processos ?? 50} processos cadastrados
                     </p>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-1">
+                    Acompanhamento automático de processos
+                  </label>
+                  <p className="mb-2 text-sm text-muted-foreground">
+                    Processos que o Nomos consulta todo dia no tribunal e avisa quando há novidade.
+                  </p>
+                  <div className="p-3 bg-muted rounded-md">
+                    <CotaAcompanhamento
+                      emUso={organization.acompanhamentos_em_uso ?? 0}
+                      limite={organization.limite_acompanhamentos ?? organization.limite_processos ?? 50}
+                    />
                   </div>
                 </div>
 

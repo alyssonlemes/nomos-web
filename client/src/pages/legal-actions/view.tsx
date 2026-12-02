@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { TabsContent } from '@/components/ui/tabs';
 import {
   BotaoAcompanhar,
+  cotaEsgotada,
   ListaPrazos,
   SeloAcompanhamento,
   useAcompanhamento,
@@ -137,6 +138,12 @@ export default function ProcessoViewPage() {
                   Cota do plano: {acompanhamento.dados ? `${acompanhamento.dados.em_uso} de ${acompanhamento.dados.limite}` : '—'}
                 </span>
               </div>
+            )}
+            {action && cotaEsgotada(acompanhamento.dados) && (
+              <p className="mt-2 max-w-xl text-sm text-destructive">
+                Limite de acompanhamentos do plano atingido. Encerre o acompanhamento de outro processo ou fale com o
+                comercial do Nomos para ampliar o plano.
+              </p>
             )}
           </div>
           {action && (

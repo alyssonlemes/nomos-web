@@ -12,6 +12,8 @@ export interface Organization {
   limite_processos?: number;
   usuarios_em_uso?: number;
   processos_em_uso?: number;
+  limite_acompanhamentos?: number;
+  acompanhamentos_em_uso?: number;
   created_at: string;
   updated_at: string | null;
 }

@@ -17,6 +17,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Badge } from '@/components/ui/badge';
 import { TabsContent } from '@/components/ui/tabs';
+import { ChaveAcompanhamento } from '@/components/ChaveAcompanhamento';
+import { OrganizationService } from '@/services/organization.service';
 import {
   AlertCircle,
   Loader2,
@@ -66,6 +68,19 @@ interface PendingClientCreation {
 export default function ProcessoNovoPage() {
   const [, setLocation] = useLocation();
   const [isLoading, setIsLoading] = useState(false);
+  const [acompanhar, setAcompanhar] = useState(false);
+  const [cota, setCota] = useState<{ emUso: number; limite: number } | null>(null);
+
+  useEffect(() => {
+    OrganizationService.getUserOrganization()
+      .then((org) =>
+        setCota({
+          emUso: org.acompanhamentos_em_uso ?? 0,
+          limite: org.limite_acompanhamentos ?? org.limite_processos ?? 50,
+        }),
+      )
+      .catch(() => setCota(null));
+  }, []);
   const [actionTypes, setActionTypes] = useState<LegalActionTypeEntity[]>([]);
   const [statuses, setStatuses] = useState<LegalActionStatus[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
@@ -435,7 +450,17 @@ export default function ProcessoNovoPage() {
         movimentos,
       };
 
-      await LegalActionService.createLegalAction(payload);
+      const criado = await LegalActionService.createLegalAction(payload);
+
+      if (acompanhar && criado?.id) {
+        try {
+          await LegalActionService.ativarMonitoramento(criado.id);
+          toast.success('Processo criado e acompanhamento ligado.');
+        } catch (err) {
+          const motivo = err instanceof Error ? err.message : 'erro desconhecido';
+          toast.warning(`Processo criado, mas o acompanhamento não foi ligado: ${motivo}`);
+        }
+      }
 
       setLocation('/legal-actions');
     } catch (err) {
@@ -848,6 +873,14 @@ export default function ProcessoNovoPage() {
               </div>
             </CardContent>
           </Card>
+
+          <ChaveAcompanhamento
+            ligado={acompanhar}
+            onAlterar={setAcompanhar}
+            numero={form.number}
+            cota={cota}
+            desabilitado={isLoading}
+          />
 
           <Card className="mb-6">
             <CardHeader>

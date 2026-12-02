@@ -94,12 +94,19 @@ interface BotaoAcompanharProps {
   onAlternar: () => void;
 }
 
+/** Sem vaga na cota do plano para ligar mais um acompanhamento. */
+export function cotaEsgotada(dados: MonitoramentoProcesso | null): boolean {
+  return Boolean(dados && !dados.ativo && dados.limite > 0 && dados.em_uso >= dados.limite);
+}
+
 export function BotaoAcompanhar({ dados, carregando, salvando, onAlternar }: BotaoAcompanharProps) {
+  const esgotada = cotaEsgotada(dados);
   return (
     <Button
       type="button"
       variant={dados?.ativo ? 'outline' : 'default'}
-      disabled={carregando || salvando || !dados}
+      disabled={carregando || salvando || !dados || esgotada}
+      title={esgotada ? 'Limite de acompanhamentos do plano atingido' : undefined}
       onClick={onAlternar}
     >
       {salvando ? <Loader2 className="h-4 w-4 animate-spin" /> : dados?.ativo ? 'Encerrar' : 'Acompanhar'}

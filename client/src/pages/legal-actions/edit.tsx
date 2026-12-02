@@ -19,6 +19,7 @@ import { AssuntosForm, AssuntoItem } from '@/components/AssuntosForm';
 import { PartesForm } from '@/components/PartesForm';
 import { MovementsForm } from '@/components/MovementsForm';
 import { ListaPrazos, useAcompanhamento } from '@/components/ProcessoAcompanhamento';
+import { ChaveAcompanhamento } from '@/components/ChaveAcompanhamento';
 import { toast } from 'sonner';
 import { TabsContent } from '@/components/ui/tabs';
 import { AbasProcesso, AbaProcesso, ListaAbasProcesso, NavegacaoAbas } from './ficha/abas-processo';
@@ -693,6 +694,19 @@ export default function ProcessoEditPage() {
               </div>
             </CardContent>
           </Card>
+
+          <ChaveAcompanhamento
+            ligado={Boolean(acompanhamento.dados?.ativo)}
+            onAlterar={() => acompanhamento.alternar()}
+            numero={action.number}
+            cota={
+              acompanhamento.dados
+                ? { emUso: acompanhamento.dados.em_uso, limite: acompanhamento.dados.limite }
+                : null
+            }
+            ocupaVaga={Boolean(acompanhamento.dados?.ativo)}
+            desabilitado={acompanhamento.carregando || acompanhamento.salvando || !acompanhamento.dados}
+          />
 
           <Card className="mb-6">
             <CardHeader>
