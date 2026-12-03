@@ -2,10 +2,6 @@ import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   Loader2,
@@ -13,6 +9,9 @@ import {
   Edit2,
   Trash2,
   MessageSquare,
+  Paperclip,
+  CalendarDays,
+  Clock,
   Settings,
   Search,
 } from "lucide-react";
@@ -24,6 +23,7 @@ import {
   ActivityService,
   Activity,
   ActivityKanbanResponse,
+  ActivityUser,
 } from "@/services/activity.service";
 import { UserService } from "@/services/user.service";
 
@@ -326,40 +326,48 @@ export default function ActivitiesPage() {
             <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-[0_18px_40px_-32px_rgb(0_0_0/0.35)]">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
             {columns.map(column => {
               const activities = filteredKanban.get(column.status) || [];
               const isDragOver = dragOverColumnStatus === column.status;
+              const isDraggingFromOtherColumn =
+                !!draggedActivity && draggedActivity.status !== column.status;
 
               return (
-                <div key={column.status} className="flex flex-col">
-                  <div
-                    className="rounded-t-lg p-4 border border-neutral-200 flex items-center justify-between transition-colors"
-                    style={{ backgroundColor: column.color }}
-                  >
-                    <div>
-                      <h2 className="font-semibold text-foreground mb-1">
+                <div
+                  key={column.status}
+                  className={`flex min-h-96 flex-col rounded-xl bg-neutral-100 p-2 transition-colors duration-200 ${
+                    isDragOver && isDraggingFromOtherColumn
+                      ? "bg-neutral-200/70 ring-1 ring-inset ring-neutral-300"
+                      : ""
+                  }`}
+                  onDragOver={e => handleDragOver(e, column.status)}
+                  onDragLeave={e => handleDragLeave(e, column.status)}
+                  onDrop={e => {
+                    e.preventDefault();
+                    handleDropOnColumn(column.status);
+                  }}
+                >
+                  <div className="flex items-center justify-between gap-2 px-1.5 pb-2 pt-1">
+                    <div className="flex min-w-0 items-center gap-2">
+                      {!column.is_default && (
+                        <span
+                          className="size-2 shrink-0 rounded-full border border-black/10"
+                          style={{ backgroundColor: column.color }}
+                          aria-hidden="true"
+                        />
+                      )}
+                      <h2 className="truncate text-sm font-semibold text-foreground">
                         {column.label}
                       </h2>
-                      <p className="text-sm text-muted-foreground">
-                        {activities.length} atividade(s)
-                      </p>
                     </div>
+                    <span className="text-xs tabular-nums text-muted-foreground">
+                      {activities.length}
+                    </span>
                   </div>
 
-                  <div
-                    className={`bg-white border border-t-0 border-neutral-200 rounded-b-lg p-4 flex-1 min-h-96 space-y-3 overflow-y-auto transition-all duration-200 ${
-                      isDragOver
-                        ? "bg-neutral-50/60"
-                        : ""
-                    }`}
-                    onDragOver={e => handleDragOver(e, column.status)}
-                    onDragLeave={e => handleDragLeave(e, column.status)}
-                    onDrop={e => {
-                      e.preventDefault();
-                      handleDropOnColumn(column.status);
-                    }}
-                  >
+                  <div className="flex-1 space-y-2 overflow-y-auto">
                     <AnimatePresence mode="popLayout">
                       {activities.length === 0 ? (
                         <motion.div
@@ -367,7 +375,7 @@ export default function ActivitiesPage() {
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1 }}
                           exit={{ opacity: 0 }}
-                          className="flex items-center justify-center h-32 border-2 border-dashed border-neutral-200 rounded-lg text-muted-foreground text-sm"
+                          className="flex h-24 items-center justify-center rounded-xl border border-dashed border-neutral-300 text-xs text-muted-foreground"
                         >
                           Nenhuma atividade
                         </motion.div>
@@ -395,10 +403,16 @@ export default function ActivitiesPage() {
                         ))
                       )}
                     </AnimatePresence>
+                    {isDragOver &&
+                      isDraggingFromOtherColumn &&
+                      activities.length > 0 && (
+                        <div className="h-16 rounded-xl border border-dashed border-neutral-300" />
+                      )}
                   </div>
                 </div>
               );
             })}
+          </div>
           </div>
         )}
       </div>
@@ -417,6 +431,21 @@ interface ActivityCardProps {
   onDragEnd: () => void;
 }
 
+const PRIORITY_LABELS: Record<string, string> = {
+  low: "Baixa",
+  medium: "Média",
+  high: "Alta",
+  critical: "Crítica",
+};
+
+function getInitials(user: ActivityUser) {
+  const source = (user.full_name || user.email || "").trim();
+  if (!source) return "?";
+  const parts = source.split(/\s+/).filter(Boolean);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
 function ActivityCard({
   activity,
   isDragging,
@@ -427,108 +456,124 @@ function ActivityCard({
   onDragStart,
   onDragEnd,
 }: ActivityCardProps) {
-  const [showActions, setShowActions] = useState(false);
+  const priorityLabel = PRIORITY_LABELS[activity.priority] ?? "Crítica";
+  const isCritical = !PRIORITY_LABELS[activity.priority] || activity.priority === "critical";
+  const commentsCount = activity.comments?.length || 0;
+  const attachmentsCount = activity.attachments?.length || 0;
 
-  const typeLabel = activity.type === "task" ? "📋" : "📅";
+  const people: ActivityUser[] = [];
+  [activity.responsible, ...(activity.participants || [])].forEach(user => {
+    if (user && !people.some(p => p.id === user.id)) people.push(user);
+  });
+  const visiblePeople = people.slice(0, 3);
+  const hiddenPeople = people.length - visiblePeople.length;
 
   return (
-    <Card
+    <div
       draggable={canEdit}
       onDragStart={canEdit ? onDragStart : undefined}
       onDragEnd={canEdit ? onDragEnd : undefined}
-      className={`cursor-grab active:cursor-grabbing transition-all duration-150 bg-white border border-neutral-200 hover:border-neutral-300 hover:shadow-md select-none ${
-        isDragging ? "opacity-40" : ""
-      }`}
-      onMouseEnter={() => setShowActions(true)}
-      onMouseLeave={() => setShowActions(false)}
+      className={`group relative select-none rounded-xl border border-neutral-200/80 bg-white p-3 shadow-[0_6px_16px_-12px_rgb(0_0_0/0.35)] transition-all duration-150 hover:border-neutral-300 hover:shadow-[0_10px_24px_-14px_rgb(0_0_0/0.4)] ${
+        canEdit ? "cursor-grab active:cursor-grabbing" : ""
+      } ${isDragging ? "opacity-40" : ""}`}
     >
-      <CardContent className="p-3">
-        <div className="flex items-start justify-between mb-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="text-lg flex-shrink-0">{typeLabel}</span>
-            <h3 className="font-semibold text-sm text-foreground truncate flex-1">
-              {activity.title}
-            </h3>
-          </div>
-          {showActions && (canEdit || canDelete) && (
-            <div className="flex gap-1 flex-shrink-0 ml-2">
-              {canEdit && (
-              <button
-                onClick={e => {
-                  e.stopPropagation();
-                  onEdit();
-                }}
-                className="p-1 hover:bg-secondary rounded transition"
-              >
-                <Edit2 className="w-4 h-4 text-muted-foreground" />
-              </button>
-              )}
-              {canDelete && (
-              <ConfirmDialog
-                title="Deletar atividade"
-                description="Tem certeza que deseja deletar esta atividade?"
-                onConfirm={() => onDelete()}
-                trigger={
-                  <button
-                    onClick={e => e.stopPropagation()}
-                    className="p-1 hover:bg-destructive/10 rounded transition"
-                  >
-                    <Trash2 className="w-4 h-4 text-destructive" />
-                  </button>
-                }
-              />
-              )}
-            </div>
+      {(canEdit || canDelete) && (
+        <div className="absolute right-2 top-2 flex gap-0.5 rounded-lg bg-white/90 opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+          {canEdit && (
+            <button
+              type="button"
+              aria-label="Editar atividade"
+              onClick={e => {
+                e.stopPropagation();
+                onEdit();
+              }}
+              className="rounded-md p-1 transition hover:bg-neutral-100"
+            >
+              <Edit2 className="size-3.5 text-muted-foreground" />
+            </button>
+          )}
+          {canDelete && (
+            <ConfirmDialog
+              title="Deletar atividade"
+              description="Tem certeza que deseja deletar esta atividade?"
+              onConfirm={() => onDelete()}
+              trigger={
+                <button
+                  type="button"
+                  aria-label="Deletar atividade"
+                  onClick={e => e.stopPropagation()}
+                  className="rounded-md p-1 transition hover:bg-destructive/10"
+                >
+                  <Trash2 className="size-3.5 text-destructive" />
+                </button>
+              }
+            />
           )}
         </div>
+      )}
 
-        {activity.description && (
-          <p className="text-xs text-muted-foreground mb-2 line-clamp-2">
-            {activity.description}
-          </p>
-        )}
+      <p className="pr-12 text-sm font-medium leading-snug text-foreground">
+        {activity.title}
+      </p>
 
-        <div className="flex flex-wrap gap-1 mb-2">
-          <span
-            className={`text-xs px-2 py-1 rounded font-medium ${
-              activity.priority === "low"
-                ? "border border-border text-muted-foreground"
-                : activity.priority === "medium"
-                  ? "bg-secondary text-secondary-foreground"
-                  : activity.priority === "high"
-                    ? "bg-foreground text-background"
-                    : "bg-destructive text-white"
-            }`}
-          >
-            {activity.priority === "low"
-              ? "Baixa"
-              : activity.priority === "medium"
-                ? "Média"
-                : activity.priority === "high"
-                  ? "Alta"
-                  : "Crítica"}
-          </span>
-          {activity.responsible?.full_name && (
-            <span className="text-xs px-2 py-1 bg-secondary text-secondary-foreground rounded font-medium">
-              {activity.responsible.full_name}
+      {activity.end_date && (
+        <p className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground">
+          {activity.type === "event" ? (
+            <CalendarDays className="size-3" />
+          ) : (
+            <Clock className="size-3" />
+          )}
+          {new Date(activity.end_date).toLocaleDateString("pt-BR")}
+        </p>
+      )}
+
+      <div className="mt-2.5 flex items-center justify-between gap-2 text-muted-foreground">
+        <span
+          className={`text-[11px] ${
+            isCritical ? "font-medium text-destructive" : ""
+          }`}
+        >
+          {priorityLabel}
+        </span>
+
+        <div className="flex items-center gap-2.5">
+          {(commentsCount > 0 || attachmentsCount > 0) && (
+            <span className="flex items-center gap-2 text-[11px]">
+              {commentsCount > 0 && (
+                <span className="inline-flex items-center gap-0.5">
+                  <MessageSquare className="size-3" />
+                  {commentsCount}
+                </span>
+              )}
+              {attachmentsCount > 0 && (
+                <span className="inline-flex items-center gap-0.5">
+                  <Paperclip className="size-3" />
+                  {attachmentsCount}
+                </span>
+              )}
+            </span>
+          )}
+
+          {visiblePeople.length > 0 && (
+            <span className="flex shrink-0 -space-x-1.5">
+              {visiblePeople.map(user => (
+                <span
+                  key={user.id}
+                  title={user.full_name || user.email || undefined}
+                  className="inline-flex size-6 items-center justify-center rounded-full border-2 border-white bg-neutral-900 text-[9px] font-semibold text-white"
+                >
+                  {getInitials(user)}
+                </span>
+              ))}
+              {hiddenPeople > 0 && (
+                <span className="inline-flex size-6 items-center justify-center rounded-full border-2 border-white bg-neutral-200 text-[9px] font-semibold text-neutral-700">
+                  +{hiddenPeople}
+                </span>
+              )}
             </span>
           )}
         </div>
-
-        {activity.end_date && (
-          <p className="text-xs text-muted-foreground mb-2">
-            Prazo: {new Date(activity.end_date).toLocaleDateString("pt-BR")}
-          </p>
-        )}
-
-        {(activity.comments?.length || 0) > 0 && (
-          <div className="flex items-center gap-1 mt-2 text-xs text-muted-foreground">
-            <MessageSquare className="w-3 h-3" />
-            {activity.comments?.length} comentário(s)
-          </div>
-        )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }
-
