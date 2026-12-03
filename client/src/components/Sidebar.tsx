@@ -14,7 +14,7 @@ import {
   CheckSquare,
 } from "lucide-react";
 import { AuthService } from "@/services/auth.service";
-import { temPermissao, type ModuloSistema } from "@/lib/rbac";
+import { ehAdministrador, temPermissao, type ModuloSistema } from "@/lib/rbac";
 
 /**
  * Componente Sidebar - Nomos
@@ -35,13 +35,17 @@ interface SubMenuItem {
   id: string;
   label: string;
   href: string;
+  /** Quando false, o item some do submenu. */
+  visivel?: boolean;
 }
 
 export default function Sidebar() {
   const [location, setLocation] = useLocation();
   const [isOpen, setIsOpen] = useState(true);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const [expandedMenus, setExpandedMenus] = useState<string[]>(["clientes"]);
+  const [expandedMenus, setExpandedMenus] = useState<string[]>(() =>
+    location.startsWith("/configuracoes") ? ["clientes", "configuracoes"] : ["clientes"],
+  );
 
   const menuItems: MenuItem[] = [
     {
@@ -130,6 +134,15 @@ export default function Sidebar() {
       icon: <Settings className="w-5 h-5" />,
       modulo: "configuracoes",
       href: "/configuracoes",
+      submenu: [
+        { id: "configuracoes-escritorio", label: "Escritório", href: "/configuracoes" },
+        {
+          id: "configuracoes-permissoes",
+          label: "Permissões e perfis de usuário",
+          href: "/configuracoes/permissoes",
+          visivel: ehAdministrador(),
+        },
+      ],
     },
     {
       id: "sair",
@@ -171,6 +184,7 @@ export default function Sidebar() {
       return "processos";
     if (location.startsWith("/usuarios")) return "usuarios";
     if (location.startsWith("/profile")) return "perfil";
+    if (location.startsWith("/configuracoes")) return "configuracoes";
     return "";
   };
 
@@ -305,28 +319,69 @@ export default function Sidebar() {
         <div className="border-t border-sidebar-border px-4 py-4 space-y-3 flex-shrink-0">
           {visibleSecondary.map(item => {
             const isDanger = item.id === "sair";
+            const isActive = activeItem === item.id;
+            const submenu = (item.submenu ?? []).filter((subitem) => subitem.visivel !== false);
+            const hasSubmenu = submenu.length > 1;
+            const isExpanded = isMenuExpanded(item.id);
 
             return (
-              <button
-                key={item.id}
-                onClick={() => item.href && handleNavigate(item.href)}
-                className={`
-                  w-full flex items-center gap-3 px-4 py-3 rounded-lg
-                  transition-all duration-200 font-medium text-sm
-                  ${
-                    isDanger
-                      ? "text-destructive hover:bg-destructive hover:text-destructive-foreground"
-                      : "text-sidebar-foreground hover:bg-muted"
-                  }
-                  ${!isOpen && "justify-center px-0"}
-                `}
-                title={!isOpen ? item.label : undefined}
-              >
-                <span className="flex-shrink-0">{item.icon}</span>
-                {isOpen && (
-                  <span className="flex-1 text-left">{item.label}</span>
+              <div key={item.id}>
+                <button
+                  onClick={() => {
+                    if (hasSubmenu) {
+                      toggleMenu(item.id);
+                    } else if (item.href) {
+                      handleNavigate(item.href);
+                    }
+                  }}
+                  className={`
+                    w-full flex items-center gap-3 px-4 py-3 rounded-lg
+                    transition-all duration-200 font-medium text-sm
+                    ${
+                      isDanger
+                        ? "text-destructive hover:bg-destructive hover:text-destructive-foreground"
+                        : isActive
+                          ? "bg-sidebar-accent text-sidebar-accent-foreground shadow-sm border-l-4 border-sidebar-primary"
+                          : "text-sidebar-foreground hover:bg-muted"
+                    }
+                    ${!isOpen && "justify-center px-0"}
+                  `}
+                  title={!isOpen ? item.label : undefined}
+                >
+                  <span className="flex-shrink-0">{item.icon}</span>
+                  {isOpen && (
+                    <>
+                      <span className="flex-1 text-left">{item.label}</span>
+                      {hasSubmenu && (
+                        <ChevronDown
+                          className={`w-4 h-4 transition-transform ${isExpanded ? "rotate-180" : ""}`}
+                        />
+                      )}
+                    </>
+                  )}
+                </button>
+
+                {isOpen && hasSubmenu && isExpanded && (
+                  <div className="mt-2 ml-4 space-y-2 border-l-2 border-sidebar-border pl-3">
+                    {submenu.map(subitem => (
+                      <button
+                        key={subitem.id}
+                        onClick={() => handleNavigate(subitem.href)}
+                        className={`
+                          w-full text-left block px-3 py-2 text-xs font-medium rounded-md transition-colors
+                          ${
+                            location === subitem.href
+                              ? "bg-muted text-sidebar-accent-foreground"
+                              : "text-sidebar-foreground hover:text-sidebar-accent-foreground hover:bg-muted"
+                          }
+                        `}
+                      >
+                        {subitem.label}
+                      </button>
+                    ))}
+                  </div>
                 )}
-              </button>
+              </div>
             );
           })}
         </div>

@@ -34,6 +34,7 @@ import ActivityNewPage from "./pages/activities/activities/new";
 import ActivityEditPage from "./pages/activities/activities/edit";
 import ColumnsManagerPage from "./pages/activities/columns/index";
 import Configuracoes from "./pages/Configuracoes";
+import PermissoesPerfis from "./pages/PermissoesPerfis";
 import OnboardingOrganization from "./pages/profile/OnboardingOrganization";
 import Jurimetria from "./pages/jurimetry";
 import { UserService } from "./services/user.service";
@@ -267,6 +268,13 @@ function Router() {
         <ProtectedRoute>
           <Layout>
             <Profile />
+          </Layout>
+        </ProtectedRoute>
+      </Route>
+      <Route path="/configuracoes/permissoes">
+        <ProtectedRoute modulo="configuracoes">
+          <Layout>
+            <PermissoesPerfis />
           </Layout>
         </ProtectedRoute>
       </Route>

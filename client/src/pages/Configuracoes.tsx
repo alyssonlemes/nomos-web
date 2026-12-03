@@ -4,8 +4,6 @@ import { Loader2, Building2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { OrganizationService, Organization } from '@/services/organization.service';
 import { useRequireOrganization } from '@/hooks/useRequireOrganization';
-import { ehAdministrador } from '@/lib/rbac';
-import { MatrizPermissoes } from '@/components/permissoes/matriz-permissoes';
 import { CotaAcompanhamento } from '@/components/CotaAcompanhamento';
 
 /**
@@ -174,11 +172,6 @@ export default function Configuracoes() {
               </CardContent>
             </Card>
           </div>
-          {ehAdministrador() && (
-            <div className="max-w-5xl mx-auto mt-8">
-              <MatrizPermissoes />
-            </div>
-          )}
           </>
         ) : (
           <Card className="max-w-2xl mx-auto">
