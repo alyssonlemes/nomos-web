@@ -47,16 +47,16 @@ export interface CreateClientData {
 
 export interface UpdateClientData {
   name?: string;
-  email?: string;
-  phone?: string;
+  email?: string | null;
+  phone?: string | null;
   document?: string;
   client_type?: 'individual' | 'business';
   status?: 'active' | 'inactive' | 'prospect' | 'archived';
-  address?: string;
-  city?: string;
-  state?: string;
-  zip_code?: string;
-  company_name?: string;
+  address?: string | null;
+  city?: string | null;
+  state?: string | null;
+  zip_code?: string | null;
+  company_name?: string | null;
 }
 
 export class ClientService {

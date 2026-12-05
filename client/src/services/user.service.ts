@@ -1,13 +1,6 @@
 import { AuthService } from './auth.service';
 import type { Permissao } from '@/lib/rbac';
 
-interface RegisterUserRequest {
-  email: string;
-  password: string;
-  full_name: string;
-  organization_id: number | null;
-}
-
 interface UpdateUserRequest {
   full_name?: string;
   email?: string;
@@ -147,11 +140,6 @@ export class UserService {
     return userJson ? JSON.parse(userJson) : null;
   }
 
-  static clearStoredUser(): void {
-    localStorage.removeItem('user');
-    localStorage.removeItem('userRole');
-  }
-
   static async getUsers(
     skip: number = 0,
     limit: number = 10,
@@ -215,30 +203,6 @@ export class UserService {
       if (!response.ok) {
         const error: ErrorResponse = await response.json();
         throw new Error(formatApiError(error, 'Erro ao buscar usuário'));
-      }
-
-      return response.json() as Promise<UserResponse>;
-    } catch (error) {
-      if (error instanceof Error) {
-        throw error;
-      }
-      throw new Error('Erro de conexão com o servidor');
-    }
-  }
-
-  static async register(payload: RegisterUserRequest): Promise<UserResponse> {
-    try {
-      const response = await fetch(`${API_BASE_URL}/api/v1/users/register`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(payload),
-      });
-
-      if (!response.ok) {
-        const error: ErrorResponse = await response.json();
-        throw new Error(formatApiError(error, 'Erro ao criar usuário'));
       }
 
       return response.json() as Promise<UserResponse>;

@@ -88,33 +88,6 @@ export class ActivityService {
     return res.json();
   }
 
-  static async listActivities(
-    organizationId: number,
-    filters?: {
-      status?: string;
-      type?: string;
-      responsible_id?: number;
-      skip?: number;
-      limit?: number;
-    }
-  ) {
-    const params = new URLSearchParams({
-      organization_id: String(organizationId),
-      ...(filters?.status && { status: filters.status }),
-      ...(filters?.type && { type: filters.type }),
-      ...(filters?.responsible_id && {
-        responsible_id: String(filters.responsible_id),
-      }),
-      skip: String(filters?.skip || 0),
-      limit: String(filters?.limit || 50),
-    });
-
-    const url = `${API_BASE_URL}/api/v1/activities?${params}`;
-    const res = await AuthService.authenticatedFetch(url);
-    if (!res.ok) throw new Error("Erro ao buscar atividades");
-    return res.json();
-  }
-
   static async getActivityKanban(organizationId: number) {
     const url = `${API_BASE_URL}/api/v1/activities/kanban?organization_id=${organizationId}`;
     const res = await AuthService.authenticatedFetch(url);

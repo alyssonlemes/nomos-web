@@ -15,6 +15,10 @@ import { ClientService, UpdateClientData, Client } from '@/services/client.servi
  * Formulário para editar cliente existente
  */
 
+type ClientFormData = {
+  [K in keyof UpdateClientData]?: NonNullable<UpdateClientData[K]>;
+};
+
 export default function ClienteEditPage() {
   const [, params] = useRoute('/clientes/:id/editar');
   const [, setLocation] = useLocation();
@@ -22,7 +26,7 @@ export default function ClienteEditPage() {
   const [isLoadingClient, setIsLoadingClient] = useState(true);
   const [client, setClient] = useState<Client | null>(null);
 
-  const [formData, setFormData] = useState<UpdateClientData>({
+  const [formData, setFormData] = useState<ClientFormData>({
     name: '',
     document: '',
     email: '',
@@ -72,7 +76,7 @@ export default function ClienteEditPage() {
     }
   };
 
-  const handleChange = (field: keyof UpdateClientData, value: string) => {
+  const handleChange = (field: keyof ClientFormData, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
@@ -102,10 +106,10 @@ export default function ClienteEditPage() {
         dataToSend.document = formData.document;
       }
       if (formData.email !== client?.email) {
-        dataToSend.email = formData.email || undefined;
+        dataToSend.email = formData.email || null;
       }
       if (formData.phone !== client?.phone) {
-        dataToSend.phone = formData.phone || undefined;
+        dataToSend.phone = formData.phone || null;
       }
       if (formData.client_type !== client?.client_type) {
         dataToSend.client_type = formData.client_type;
@@ -114,19 +118,19 @@ export default function ClienteEditPage() {
         dataToSend.status = formData.status;
       }
       if (formData.address !== client?.address) {
-        dataToSend.address = formData.address || undefined;
+        dataToSend.address = formData.address || null;
       }
       if (formData.city !== client?.city) {
-        dataToSend.city = formData.city || undefined;
+        dataToSend.city = formData.city || null;
       }
       if (formData.state !== client?.state) {
-        dataToSend.state = formData.state || undefined;
+        dataToSend.state = formData.state || null;
       }
       if (formData.zip_code !== client?.zip_code) {
-        dataToSend.zip_code = formData.zip_code || undefined;
+        dataToSend.zip_code = formData.zip_code || null;
       }
       if (formData.company_name !== client?.company_name) {
-        dataToSend.company_name = formData.company_name || undefined;
+        dataToSend.company_name = formData.company_name || null;
       }
 
       // Se nenhum campo foi alterado
