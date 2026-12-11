@@ -304,15 +304,16 @@ export default function ProcessoEditPage() {
         client_id: clientId,
         action_type_id: actionTypeId,
         user_ids: selectedUsers.map((u) => u.id),
-        description: form.description || undefined,
+        // null limpa o campo na API; undefined deixaria o valor antigo.
+        description: form.description || null,
         legal_status: form.legal_status as LegalStatus,
-        court_name: form.court_name || undefined,
-        filing_date: form.filing_date || undefined,
-        orgao_julgador: form.orgao_julgador || undefined,
-        valor_causa: form.valor_causa ? Number(form.valor_causa) : undefined,
+        court_name: form.court_name || null,
+        filing_date: form.filing_date || null,
+        orgao_julgador: form.orgao_julgador || null,
+        valor_causa: form.valor_causa ? Number(form.valor_causa) : null,
         assuntos_json: assuntos.length > 0
           ? JSON.stringify(assuntos)
-          : undefined,
+          : null,
         partes,
         movimentos,
       };
