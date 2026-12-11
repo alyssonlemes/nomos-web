@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { DataListing, Column, LISTING_PAGE_SIZE } from '@/components/listing/DataListing';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { useNovidades } from '@/hooks/useNovidades';
 import {
   LegalActionService,
   PublicacaoIntegracao,
@@ -176,6 +177,9 @@ export default function PublicacoesPage() {
   useEffect(() => {
     carregar();
   }, [carregar]);
+
+  // Publicação nova chega pelo tempo real: a lista se atualiza sozinha.
+  useNovidades(carregar);
 
   const tratar = async (id: number) => {
     setTratandoId(id);

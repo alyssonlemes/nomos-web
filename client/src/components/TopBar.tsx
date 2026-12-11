@@ -5,6 +5,11 @@ import { AuthService } from '@/services/auth.service';
 import { UserService } from '@/services/user.service';
 import type { UserResponse } from '@/services/user.service';
 import { NotificationService, NotificationResponse } from '@/services/notification.service';
+import { avisarNovidades } from '@/hooks/useNovidades';
+
+/** A API fecha o WebSocket com 1008 quando o token é inválido ou expirou: não adianta reconectar. */
+const CODIGO_TOKEN_RECUSADO = 1008;
+const ESPERA_RECONEXAO_MS = 5000;
 
 /**
  * Componente TopBar - Nomos
@@ -61,7 +66,7 @@ export default function TopBar({ userName, userEmail }: TopBarProps) {
 
       const apiBaseUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000';
       const wsBaseUrl = apiBaseUrl.replace(/^http/, 'ws');
-      ws = new WebSocket(`${wsBaseUrl}/api/v1/notifications/ws?token=${token}`);
+      ws = new WebSocket(`${wsBaseUrl}/api/v1/notifications/ws?token=${encodeURIComponent(token)}`);
 
       ws.onmessage = (event) => {
         try {
@@ -71,6 +76,7 @@ export default function TopBar({ userName, userEmail }: TopBarProps) {
             return;
           }
           if (payload.type === 'new' && Array.isArray(payload.notifications)) {
+            avisarNovidades(payload.notifications);
             setNotifications((prev) => {
               const existing = new Set(prev.map((item) => item.id));
               const incoming = payload.notifications!.filter((item) => !existing.has(item.id));
@@ -86,9 +92,9 @@ export default function TopBar({ userName, userEmail }: TopBarProps) {
         loadNotifications();
       };
 
-      ws.onclose = () => {
-        if (!isDisposed) {
-          reconnectTimer = setTimeout(connect, 5000);
+      ws.onclose = (event) => {
+        if (!isDisposed && event.code !== CODIGO_TOKEN_RECUSADO) {
+          reconnectTimer = setTimeout(connect, ESPERA_RECONEXAO_MS);
         }
       };
     };
@@ -111,6 +117,19 @@ export default function TopBar({ userName, userEmail }: TopBarProps) {
   };
 
   const unreadCount = notifications.filter((item) => !item.read_at).length;
+
+  const abrirNotificacao = (item: NotificationResponse) => {
+    if (!item.read_at) {
+      const lidaEm = new Date().toISOString();
+      setNotifications((prev) => prev.map((n) => (n.id === item.id ? { ...n, read_at: lidaEm } : n)));
+      NotificationService.markAsRead(item.id).catch(() => {
+        setNotifications((prev) => prev.map((n) => (n.id === item.id ? { ...n, read_at: null } : n)));
+      });
+    }
+    if (item.legal_action_id) {
+      setLocation(`/legal-actions/${item.legal_action_id}`);
+    }
+  };
 
   const formatRelativeTime = (value: string) => {
     const created = new Date(value).getTime();
@@ -135,14 +154,17 @@ export default function TopBar({ userName, userEmail }: TopBarProps) {
       {/* Ações Direita */}
       <div className="flex items-center gap-6">
         {/* Notificações */}
-        <button
-          className="relative p-2 hover:bg-muted rounded-none transition-colors group"
-          onMouseEnter={loadNotifications}
-        >
-          <Bell className="w-5 h-5 text-foreground" />
-          {unreadCount > 0 && (
-            <span className="absolute top-1 right-1 w-2 h-2 bg-destructive rounded-full" />
-          )}
+        <div className="relative group" onMouseEnter={loadNotifications}>
+          <button
+            type="button"
+            className="relative p-2 hover:bg-muted rounded-none transition-colors"
+            aria-label={unreadCount > 0 ? `Notificações, ${unreadCount} não lida${unreadCount > 1 ? 's' : ''}` : 'Notificações'}
+          >
+            <Bell className="w-5 h-5 text-foreground" />
+            {unreadCount > 0 && (
+              <span className="absolute top-1 right-1 w-2 h-2 bg-destructive rounded-full" />
+            )}
+          </button>
           <div className="absolute top-full right-0 mt-2 w-64 bg-card border border-border rounded-none shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 p-4">
             <p className="text-sm font-medium text-foreground mb-3">Notificações</p>
             <div className="space-y-2">
@@ -157,18 +179,20 @@ export default function TopBar({ userName, userEmail }: TopBarProps) {
                 </div>
               )}
               {!isLoadingNotifications && notifications.map((item) => (
-                <div
+                <button
+                  type="button"
                   key={item.id}
-                  className="text-xs text-muted-foreground p-2 bg-muted rounded-none"
+                  onClick={() => abrirNotificacao(item)}
+                  className={`block w-full text-left text-xs text-muted-foreground p-2 bg-muted rounded-none hover:bg-muted/70 transition-colors ${item.read_at ? '' : 'border-l-2 border-destructive'}`}
                 >
                   <p className="font-medium text-foreground">{item.title}</p>
                   <p>{item.message}</p>
                   <p>{formatRelativeTime(item.created_at)}</p>
-                </div>
+                </button>
               ))}
             </div>
           </div>
-        </button>
+        </div>
 
         {/* Perfil */}
         <div className="relative">

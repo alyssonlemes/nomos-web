@@ -8,6 +8,7 @@ import {
   MonitoramentoProcesso,
   PrazoProcesso,
 } from '@/services/legal-action.service';
+import { useNovidades } from '@/hooks/useNovidades';
 
 const STATUS_LABEL: Record<string, string> = {
   PENDENTE: 'Aguardando o tribunal',
@@ -37,21 +38,24 @@ export function useAcompanhamento(actionId: number | null, onMovimentacao?: () =
   const [carregando, setCarregando] = useState(Boolean(actionId));
   const [salvando, setSalvando] = useState(false);
 
-  const carregar = useCallback(async () => {
+  const carregar = useCallback(async (silencioso = false) => {
     if (!actionId) return;
     try {
-      setCarregando(true);
+      if (!silencioso) setCarregando(true);
       setDados(await LegalActionService.getMonitoramento(actionId));
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Erro ao consultar o acompanhamento');
     } finally {
-      setCarregando(false);
+      if (!silencioso) setCarregando(false);
     }
   }, [actionId]);
 
   useEffect(() => {
     carregar();
   }, [carregar]);
+
+  // Andamento novo pode abrir prazo: atualiza a lista sem piscar a tela.
+  useNovidades(() => carregar(true), actionId);
 
   const alternar = async () => {
     if (!actionId || !dados) return;

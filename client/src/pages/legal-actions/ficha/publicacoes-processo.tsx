@@ -3,6 +3,7 @@ import { Check, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { temPermissao } from '@/lib/rbac';
+import { useNovidades } from '@/hooks/useNovidades';
 import { LegalActionService, PublicacaoIntegracao } from '@/services/legal-action.service';
 import {
   formatarDataPublicacao,
@@ -68,6 +69,8 @@ export function PublicacoesProcesso({ actionId, onPendentes }: PublicacoesProces
   useEffect(() => {
     carregar();
   }, [carregar]);
+
+  useNovidades(carregar, actionId);
 
   const tratar = async (id: number) => {
     setTratandoId(id);

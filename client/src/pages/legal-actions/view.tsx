@@ -15,6 +15,7 @@ import { LegalAction, LegalActionService } from '@/services/legal-action.service
 import { LegalActionStatusService, type LegalActionStatus } from '@/services/catalogo-processo';
 import { ClientService } from '@/services/client.service';
 import { formatActionType, formatLegalStatus } from '@/utils/formats';
+import { useNovidades } from '@/hooks/useNovidades';
 import { AndamentosProcesso } from './ficha/andamentos-processo';
 import { DadosProcesso } from './ficha/dados-processo';
 import { PublicacoesProcesso } from './ficha/publicacoes-processo';
@@ -94,6 +95,15 @@ export default function ProcessoViewPage() {
       ativo = false;
     };
   }, [idValido]);
+
+  // Aviso novo deste processo: atualiza andamentos e o contador de publicações.
+  useNovidades(() => {
+    loadAction(true);
+    if (!idValido) return;
+    LegalActionService.getPublicacoes('pendente', 0, 1, undefined, idValido)
+      .then((dados) => setPendentesPublicacao(dados.pendentes))
+      .catch(() => undefined);
+  }, idValido);
 
   useEffect(() => {
     LegalActionStatusService.getLegalActionStatuses(0, 500)
