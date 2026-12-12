@@ -198,7 +198,7 @@ export default function ProcessosPage() {
             {canDeleteLegalActions && (
             <ConfirmDialog
               title="Excluir processo"
-              description={`Tem certeza que deseja excluir o processo "${row.number || row.title}"? Essa acao nao pode ser desfeita.`}
+              description={`Tem certeza que deseja excluir o processo "${row.number || row.title}"? Essa ação não pode ser desfeita.`}
               confirmText="Excluir"
               cancelText="Cancelar"
               onConfirm={() => handleDelete(row.id)}

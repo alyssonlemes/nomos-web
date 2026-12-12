@@ -93,7 +93,7 @@ export default function Configuracoes() {
                     Representante Legal (nome)
                   </label>
                   <div className="p-3 bg-muted rounded-md text-foreground">
-                    {organization.legal_representative_name || 'Nao informado'}
+                    {organization.legal_representative_name || 'Não informado'}
                   </div>
                 </div>
 
@@ -102,7 +102,7 @@ export default function Configuracoes() {
                     Representante Legal (CPF)
                   </label>
                   <div className="p-3 bg-muted rounded-md text-foreground font-mono">
-                    {organization.legal_representative_document || 'Nao informado'}
+                    {organization.legal_representative_document || 'Não informado'}
                   </div>
                 </div>
 

@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Plus, Trash2, Edit2, Check, X } from 'lucide-react';
 import { ProcessoMovimentoCreate } from '@/services/legal-action.service';
+import { ehCodigoDoAcompanhamento, formatarMomentoAndamento } from '@/utils/formats';
 
 interface MovementsFormProps {
   movements: ProcessoMovimentoCreate[];
@@ -94,13 +95,14 @@ export function MovementsForm({ movements, onChange, disabled }: MovementsFormPr
             <div key={i} className={`flex items-start justify-between gap-3 p-2.5 rounded border ${editingIndex === i ? 'bg-primary/5 border-primary/30' : 'bg-muted/40 border-border/50'}`}>
               <div className="flex-1">
                 <p className="font-medium text-foreground">{mov.nome}</p>
-                {mov.codigo && <span className="text-[11px] text-muted-foreground">Código TPU: {mov.codigo}</span>}
+                {mov.codigo && !ehCodigoDoAcompanhamento(mov.codigo) && <span className="text-[11px] text-muted-foreground">Código TPU: {mov.codigo}</span>}
               </div>
               <div className="flex items-center gap-1">
                 <span className="text-muted-foreground shrink-0 font-mono text-[11px] mr-2">
-                  {mov.data_hora ? new Date(mov.data_hora).toLocaleString('pt-BR') : '—'}
+                  {formatarMomentoAndamento(mov.data_hora)}
                 </span>
-                {!disabled && (
+                {/* Andamento do acompanhamento é mantido pela API: não se edita aqui. */}
+                {!disabled && !ehCodigoDoAcompanhamento(mov.codigo) && (
                   <>
                     <Button
                       type="button"

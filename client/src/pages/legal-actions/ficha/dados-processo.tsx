@@ -2,10 +2,11 @@ import type { ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Building2, Calendar, CheckCircle2, FileText, Scale, Tag, User, Users, XCircle } from 'lucide-react';
 import { DataJudAssunto, LegalAction } from '@/services/legal-action.service';
+import { lerData } from '@/utils/formats';
 
 function formatarData(valor: string | null | undefined): string {
   if (!valor) return '—';
-  return new Date(valor).toLocaleDateString('pt-BR', {
+  return lerData(valor).toLocaleDateString('pt-BR', {
     day: '2-digit',
     month: 'long',
     year: 'numeric',

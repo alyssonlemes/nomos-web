@@ -203,9 +203,9 @@ export default function ProcessoEditPage() {
   const fetchUsers = useCallback(async () => {
     setLoadingUsers(true);
     try {
-      const res = await UserService.getUsers(0, USER_PAGE_SIZE);
+      const colegas = await UserService.listarColegas(USER_PAGE_SIZE);
       setUsers(
-        (res.users ?? []).map((user) => ({
+        colegas.map((user) => ({
           id: user.id,
           full_name: user.full_name,
           email: user.email,
@@ -539,7 +539,7 @@ export default function ProcessoEditPage() {
                       )}
                     >
                       {selectedUsers.length === 0
-                        ? 'Selecione usuarios'
+                        ? 'Selecione usuários'
                         : selectedUsers.length === 1
                           ? getUserLabel(selectedUsers[0])
                           : `${selectedUsers.length} usuarios selecionados`}
@@ -557,7 +557,7 @@ export default function ProcessoEditPage() {
                         <CommandEmpty>
                           {loadingUsers
                             ? 'Carregando...'
-                            : 'Nenhum usuario encontrado.'}
+                            : 'Nenhum usuário encontrado.'}
                         </CommandEmpty>
                         <CommandGroup>
                           {users

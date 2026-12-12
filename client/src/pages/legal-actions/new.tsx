@@ -322,9 +322,9 @@ export default function ProcessoNovoPage() {
   const fetchUsers = useCallback(async () => {
     setLoadingUsers(true);
     try {
-      const res = await UserService.getUsers(0, USER_PAGE_SIZE);
+      const colegas = await UserService.listarColegas(USER_PAGE_SIZE);
       setUsers(
-        (res.users ?? []).map((user) => ({
+        colegas.map((user) => ({
           id: user.id,
           full_name: user.full_name,
           email: user.email,

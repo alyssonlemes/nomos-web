@@ -114,13 +114,13 @@ export default function ActivityEditPage() {
           return;
         }
 
-        const [resp, cols, activity] = await Promise.all([
-          UserService.getUsers(0, 500),
+        const [colegas, cols, activity] = await Promise.all([
+          UserService.listarColegas(500),
           ActivityService.listColumns(user.organization_id),
           ActivityService.getActivity(activityId),
         ]);
 
-        setUsers(resp.users || []);
+        setUsers(colegas);
 
         const options: ActivityColumnOption[] = (cols || [])
           .map((col: any) => {

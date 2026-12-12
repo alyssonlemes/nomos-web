@@ -5,7 +5,7 @@
  */
 
 // Formatação de datas
-export { formatDate, formatDateTime } from './date';
+export { formatDate, formatDateTime, lerData, formatarMomentoAndamento, ehCodigoDoAcompanhamento } from './date';
 
 // Formatação de documentos
 export { formatCPF, formatCNPJ, formatDocument } from './document';

@@ -13,7 +13,7 @@ import { ehAdministrador, temPermissao } from '@/lib/rbac';
 /**
  * Pagina de Convidar Usuarios - Nomos
  * Design: Minimalismo Corporativo Refinado
- * Envio de convite por email
+ * Convite de usuário pelo e-mail (o convite aparece quando a pessoa entra no Nomos)
  */
 
 export default function UsuariosNewPage() {
@@ -44,13 +44,13 @@ export default function UsuariosNewPage() {
 
     const trimmedEmail = email.trim();
     if (!trimmedEmail) {
-      toast.error('Email e obrigatorio');
+      toast.error('E-mail é obrigatório');
       return;
     }
 
     const emailRegex = /\S+@\S+\.\S+/;
     if (!emailRegex.test(trimmedEmail)) {
-      toast.error('Email invalido');
+      toast.error('E-mail inválido');
       return;
     }
 
@@ -97,11 +97,11 @@ export default function UsuariosNewPage() {
             className="mb-4 -ml-4 hover:bg-muted hover:text-foreground"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
-            Voltar para Usuarios
+            Voltar para Usuários
           </Button>
-          <h1 className="text-3xl font-bold text-foreground mb-2">Convidar Usuario</h1>
+          <h1 className="text-3xl font-bold text-foreground mb-2">Convidar Usuário</h1>
           <p className="text-muted-foreground">
-            Envie um convite por email para um novo usuario
+            Convide uma pessoa para o escritório pelo e-mail dela
           </p>
         </div>
 
@@ -116,9 +116,9 @@ export default function UsuariosNewPage() {
         <form onSubmit={handleSubmit}>
           <Card className="mb-6">
             <CardHeader>
-              <CardTitle>Email do Usuario</CardTitle>
+              <CardTitle>E-mail do Usuário</CardTitle>
               <CardDescription>
-                O usuario recebera um email com o convite
+                O convite aparece para a pessoa quando ela entrar no Nomos com este e-mail.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -163,7 +163,7 @@ export default function UsuariosNewPage() {
             </CardContent>
           </Card>
 
-          {/* Botoes de Acao */}
+          {/* Botões de ação */}
           <div className="flex items-center justify-end gap-4">
             <Button
               type="button"

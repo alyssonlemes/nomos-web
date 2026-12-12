@@ -16,6 +16,7 @@ import {
   Search,
 } from "lucide-react";
 import { temPermissao } from "@/lib/rbac";
+import { lerData } from "@/utils/formats";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
@@ -523,7 +524,7 @@ function ActivityCard({
           ) : (
             <Clock className="size-3" />
           )}
-          {new Date(activity.end_date).toLocaleDateString("pt-BR")}
+          {lerData(activity.end_date).toLocaleDateString("pt-BR")}
         </p>
       )}
 

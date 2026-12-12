@@ -104,8 +104,7 @@ export default function ActivityNewPage() {
 					return;
 				}
 
-				const resp = await UserService.getUsers(0, 500);
-				setUsers(resp.users || []);
+				setUsers(await UserService.listarColegas(500));
 
 				const cols = await ActivityService.listColumns(user.organization_id);
 				const options: ActivityColumnOption[] = (cols || [])

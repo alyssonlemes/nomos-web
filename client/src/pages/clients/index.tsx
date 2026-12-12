@@ -173,7 +173,7 @@ export default function ClientesPage() {
             {canDeleteClients && (
             <ConfirmDialog
               title="Excluir cliente"
-              description={`Tem certeza que deseja excluir o cliente "${client.name}"? Essa acao nao pode ser desfeita.`}
+              description={`Tem certeza que deseja excluir o cliente "${client.name}"? Essa ação não pode ser desfeita.`}
               confirmText="Excluir"
               cancelText="Cancelar"
               onConfirm={() => handleDelete(client.id)}

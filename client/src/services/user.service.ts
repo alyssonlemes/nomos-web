@@ -1,5 +1,5 @@
 import { AuthService } from './auth.service';
-import type { Permissao } from '@/lib/rbac';
+import { temPermissao, type Permissao } from '@/lib/rbac';
 
 interface UpdateUserRequest {
   full_name?: string;
@@ -138,6 +138,19 @@ export class UserService {
   static getStoredUser(): UserResponse | null {
     const userJson = localStorage.getItem('user');
     return userJson ? JSON.parse(userJson) : null;
+  }
+
+  /**
+   * Colegas para escolher como responsável ou vinculado. Quem não pode ver Usuários
+   * (o perfil Membro, por exemplo) recebe 403 da API: nesse caso a lista é só a própria pessoa.
+   */
+  static async listarColegas(limit: number = 500): Promise<UserResponse[]> {
+    if (!temPermissao('usuarios')) {
+      const eu = UserService.getStoredUser();
+      return eu ? [eu] : [];
+    }
+    const resp = await UserService.getUsers(0, limit);
+    return resp.users ?? [];
   }
 
   static async getUsers(

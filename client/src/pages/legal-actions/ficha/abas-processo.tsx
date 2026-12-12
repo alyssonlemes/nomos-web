@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
@@ -82,12 +82,14 @@ export function NavegacaoAbas({
             Anterior
           </Button>
         )}
+        {/* Chaves distintas: sem elas o React reaproveita o botão, que vira
+            submit no meio do clique em Avançar e salva antes da última aba. */}
         {seguinte ? (
-          <Button type="button" disabled={desabilitado} onClick={avancar}>
+          <Button key="avancar" type="button" disabled={desabilitado} onClick={avancar}>
             Avançar
           </Button>
         ) : (
-          acaoFinal
+          <Fragment key="final">{acaoFinal}</Fragment>
         )}
       </div>
     </div>

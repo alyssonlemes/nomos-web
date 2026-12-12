@@ -137,11 +137,11 @@ export default function TopBar({ userName, userEmail }: TopBarProps) {
     const diffMs = Math.max(now - created, 0);
     const minutes = Math.floor(diffMs / 60000);
     if (minutes < 1) return 'Agora';
-    if (minutes < 60) return `Ha ${minutes} minuto${minutes > 1 ? 's' : ''}`;
+    if (minutes < 60) return `Há ${minutes} minuto${minutes > 1 ? 's' : ''}`;
     const hours = Math.floor(minutes / 60);
-    if (hours < 24) return `Ha ${hours} hora${hours > 1 ? 's' : ''}`;
+    if (hours < 24) return `Há ${hours} hora${hours > 1 ? 's' : ''}`;
     const days = Math.floor(hours / 24);
-    return `Ha ${days} dia${days > 1 ? 's' : ''}`;
+    return `Há ${days} dia${days > 1 ? 's' : ''}`;
   };
 
   return (
@@ -175,7 +175,7 @@ export default function TopBar({ userName, userEmail }: TopBarProps) {
               )}
               {!isLoadingNotifications && notifications.length === 0 && (
                 <div className="text-xs text-muted-foreground p-2 bg-muted rounded-none">
-                  Nenhuma notificacao ainda.
+                  Nenhuma notificação ainda.
                 </div>
               )}
               {!isLoadingNotifications && notifications.map((item) => (

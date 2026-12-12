@@ -85,6 +85,8 @@ export default function OnboardingOrganization() {
         legal_representative_document:
           documentType === 'cnpj' ? legalRepresentativeDocument.trim() || undefined : undefined,
       });
+      // O perfil (dono) e as permissões só existem depois de criar o escritório.
+      await UserService.getMe();
 
       setSuccess('Organização criada com sucesso!');
       // Redirecionar para home após criação
