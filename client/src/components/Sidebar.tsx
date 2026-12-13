@@ -90,6 +90,11 @@ export default function Sidebar() {
           href: "/legal-actions/publicacoes",
         },
         {
+          id: "intimacoes",
+          label: "Intimações DJEN",
+          href: "/legal-actions/intimacoes",
+        },
+        {
           id: "tipos-acoes",
           label: "Tipos de Ações",
           href: "/legal-action-types",

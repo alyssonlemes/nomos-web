@@ -111,7 +111,8 @@ export default function ProcessoNovoPage() {
   const [partes, setPartes] = useState<ProcessoParteCreate[]>([]);
 
   const [form, setForm] = useState({
-    number: '',
+    // Vindo de uma intimação "a vincular", o número já chega preenchido.
+    number: new URLSearchParams(window.location.search).get('numero') || '',
     title: '',
     client_id: '',
     action_type_id: '',

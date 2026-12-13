@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { UserService, UserResponse } from "@/services/user.service";
 import { OrganizationService, Organization } from "@/services/organization.service";
+import { OabsAdvogado } from "@/components/OabsAdvogado";
 
 function getRoleLabel(role: string): string {
   const normalized = role.trim().toLowerCase();
@@ -75,7 +76,7 @@ export default function Profile() {
   }, [user]);
 
   return (
-    <div className="p-8 min-h-full">
+    <div className="p-8 min-h-full space-y-6">
       <Card>
         <CardHeader className="flex items-center gap-4">
           <Avatar>
@@ -113,6 +114,8 @@ export default function Profile() {
           </div>
         </CardContent>
       </Card>
+
+      <OabsAdvogado />
     </div>
   );
 }
