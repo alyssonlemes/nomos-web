@@ -215,7 +215,10 @@ export class ActivityService {
     const res = await AuthService.authenticatedFetch(url, {
       method: "DELETE",
     });
-    if (!res.ok) throw new Error("Erro ao deletar coluna");
+    if (!res.ok) {
+      const erro = await res.json().catch(() => ({}));
+      throw new Error(typeof erro.detail === "string" ? erro.detail : "Erro ao deletar coluna");
+    }
     return res.ok;
   }
 }

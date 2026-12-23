@@ -84,10 +84,12 @@ export function DetalheCatalogo({ config }: { config: TextosCatalogo }) {
               >
                 Voltar
               </Button>
-              <Button onClick={() => setLocation(`${config.base}/${item.id}/editar`)} className="gap-2">
-                <Edit className="h-4 w-4" />
-                {config.editar}
-              </Button>
+              {!item.padrao && (
+                <Button onClick={() => setLocation(`${config.base}/${item.id}/editar`)} className="gap-2">
+                  <Edit className="h-4 w-4" />
+                  {config.editar}
+                </Button>
+              )}
             </div>
           </>
         )}

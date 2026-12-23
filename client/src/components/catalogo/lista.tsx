@@ -60,7 +60,14 @@ export function ListaCatalogo({ config }: { config: TextosCatalogo }) {
       accessorKey: 'name',
       sortValue: (row) => row.name || '',
       exportValue: (row) => row.name || '-',
-      cell: (row) => row.name || '-',
+      cell: (row) => (
+        <span className="inline-flex items-center gap-2">
+          {row.name || '-'}
+          {row.padrao && (
+            <span className="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">Padrão</span>
+          )}
+        </span>
+      ),
     },
     {
       id: 'code',
@@ -89,7 +96,7 @@ export function ListaCatalogo({ config }: { config: TextosCatalogo }) {
       className: 'text-right',
       cell: (row) => (
         <div className="flex items-center gap-2 justify-end">
-          {canEdit && (
+          {canEdit && !row.padrao && (
             <Button
               variant="ghost"
               size="sm"
@@ -109,7 +116,7 @@ export function ListaCatalogo({ config }: { config: TextosCatalogo }) {
           >
             <Eye className="h-4 w-4" />
           </Button>
-          {canDelete && (
+          {canDelete && !row.padrao && (
             <ConfirmDialog
               title={config.excluirTitulo}
               description={config.excluirDescricao(row.name)}

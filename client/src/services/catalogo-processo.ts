@@ -7,6 +7,8 @@ export interface ItemCatalogo {
   name: string;
   code: string;
   description: string | null;
+  /** Item padrão do sistema: igual para todos os escritórios e não pode ser alterado. */
+  padrao?: boolean;
 }
 
 export interface DadosCatalogo {
